@@ -1,0 +1,29 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Build
+        run: |
+          xcodebuild -project PhotoSweep.xcodeproj -target PhotoSweep \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Package
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/PhotoSweep.app Payload/
+          zip -qry PhotoSweep.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhotoSweep
+          path: PhotoSweep.ipa
+          if-no-files-found: error
