@@ -3,8 +3,16 @@ on:
   push:
   workflow_dispatch:
 jobs:
+  runner-check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
   build:
-    runs-on: macos-26-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Generate Xcode project
@@ -24,6 +32,6 @@ jobs:
           zip -qry PhotoSweep.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: PhotoSweep
+          name: PhotoSweep-${{ matrix.os }}
           path: PhotoSweep.ipa
           if-no-files-found: error
